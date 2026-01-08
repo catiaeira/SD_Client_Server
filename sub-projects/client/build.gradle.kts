@@ -41,15 +41,11 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "Main"
+    mainClass = "UI"
 }
 
 tasks.jar {
     manifest {
-        attributes["Main-Class"] = "Main"
+        attributes["Main-Class"] = "UI"
     }
-}
-
-tasks.named<JavaExec>("run") {
-    standardInput = System.`in`
 }
