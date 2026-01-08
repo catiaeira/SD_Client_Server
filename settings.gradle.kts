@@ -20,3 +20,7 @@ project(":client").buildFileName = "build.gradle.kts"
 include("server")
 project(":server").projectDir = file("sub-projects/server")
 project(":server").buildFileName = "build.gradle.kts"
+
+include("shared")
+project(":shared").projectDir = file("sub-projects/shared")
+project(":shared").buildFileName = "build.gradle.kts"
