@@ -1,3 +1,5 @@
+package utils;
+
 public class Evento {
     public final String nomeProduto;
     public final int quantidade;
