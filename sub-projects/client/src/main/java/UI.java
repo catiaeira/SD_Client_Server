@@ -2,13 +2,21 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class UI {
-    private FacadeInterface facade = new ClienteFacade();
-    private UserInput input = new UserInput();
+    private final FacadeInterface facade = new ClienteFacade();
+    private final UserInput input = new UserInput();
+    private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final BQueue<String> bqueue = new BQueue<String>(10);
+    private ReentrantLock aEscrever = new ReentrantLock();
 
     public void run() {
-                NewMenu mainMenu = new NewMenu(new String[]{
+        startPrinter();
+
+        NewMenu mainMenu = new NewMenu(new String[]{
                 "Criar Utilizador",
                 "Login de Utilizador",
                 "Login de Administrador"
@@ -86,7 +94,7 @@ public class UI {
         menu.setHandler(7, this::nVendasSeguidas);
 
         if (type.equals("Administrador")) {
-            menu.setHandler(8, () -> facade.comecarNovoDia());
+            menu.setHandler(8, facade::comecarNovoDia);
         }
 
         return menu;
@@ -105,63 +113,200 @@ public class UI {
                 i -> i>0);
     }
 
-    //agregacaoQuantidade(String nomeProduto, int dias)
+    // agregacaoQuantidade(String nomeProduto, int dias)
     private void agregacaoQuantidade() {
-        int res = facade.agregacaoQuantidade(obterNomeProduto(), obterNumeroDias());
+        String produto;
+        int dias;
 
-        //send to blocking queue ??
+        aEscrever.lock();
+        try {
+            produto = obterNomeProduto();
+            dias = obterNumeroDias();
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            int res = facade.agregacaoQuantidade(produto, dias);
+
+            try {
+                bqueue.put("[ Foram vendidas " + res + " unidades de " + produto + " nos últimos " + dias + " dias. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //agregacaoVolume(String nomeProduto, int dias)
     private void agregacaoVolume() {
-        double res = facade.agregacaoVolume(obterNomeProduto(), obterNumeroDias());
+        String produto;
+        int dias;
 
-        //send to blocking queue ??
+        aEscrever.lock();
+        try {
+            produto = obterNomeProduto();
+            dias = obterNumeroDias();
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            double res = facade.agregacaoVolume(produto, dias);
+
+            try {
+                bqueue.put("[ A venda de " + produto + " rendeu " + res + " nos últimos " + dias + " dias. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //agregacaoPrecoMedio(String nomeProduto, int dias)
     private void agregacaoPrecoMedio() {
-        double res = facade.agregacaoPrecoMedio(obterNomeProduto(), obterNumeroDias());
+        String produto;
+        int dias;
 
-        //send to blocking queue ??
+        aEscrever.lock();
+        try {
+            produto = obterNomeProduto();
+            dias = obterNumeroDias();
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            double res = facade.agregacaoPrecoMedio(produto, dias);
+
+            try {
+                bqueue.put("[ O preço médio de " + produto + " foi " + res + " nos últimos " + dias + " dias. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //agregacaoPrecoMaximo(String nomeProduto, int dias)
     private void agregacaoPrecoMaximo() {
-        double res = facade.agregacaoPrecoMaximo(obterNomeProduto(), obterNumeroDias());
+        String produto;
+        int dias;
 
-        //send to blocking queue ??
+        aEscrever.lock();
+        try {
+            produto = obterNomeProduto();
+            dias = obterNumeroDias();
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            double res = facade.agregacaoPrecoMaximo(produto, dias);
+
+            try {
+                bqueue.put("[ O preço máximo de " + produto + " foi " + res + " nos últimos " + dias + " dias. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //listaEventos(Set<String> nomesProdutos)
     private void listaEventos() {
-        System.out.println("Insira os nomes dos produtos que pretende consultar, separados por vírgulas (Ex.: p1, p2, p3)");
-        String produtos = input.lerString("Produtos: ", "Input inválido!", s -> s != null && !s.isEmpty());
+        String produtos;
+
+        aEscrever.lock();
+        try {
+            System.out.println("Insira os nomes dos produtos que pretende consultar, separados por vírgulas (Ex.: p1, p2, p3)");
+            produtos = input.lerString("Produtos: ", "Input inválido!", s -> s != null && !s.isEmpty());
+        } finally {
+            aEscrever.unlock();
+        }
 
         Set<String> produtosSet = new HashSet<>();
         for (String s : produtos.split(",")) {
             produtosSet.add(s.trim());
         }
 
-        List<Evento> res = facade.listaEventos(produtosSet);
-        System.out.println("Eventos encontrados:");             //send to blocking queue ??
-        for (Evento e : res) {
-            System.out.println(e);
-        }
+        executor.submit(() -> {
+            List<Evento> res = facade.listaEventos(produtosSet);
+            StringBuilder resFormatado = new StringBuilder();
+
+            try {
+                resFormatado.append("[ Encontrados ").append(res.size()).append(" eventos ]");
+
+                for (Evento e : res) {
+                    resFormatado.append("\n").append(e);
+                }
+
+                bqueue.put(resFormatado.toString());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //venderDoisProdutos(String p1, String p2)
     private void venderDoisProdutos() {
-        String p1 = obterNomeProduto();
-        String p2 = obterNomeProduto();
-        if(facade.venderDoisProdutos(p1, p2)) System.out.println(p1 + " e " + p2 + " vendidos simultaneamente.");
-        else System.out.println(p1 + " e " + p2 + " não foram vendidos simultaneamente hoje.");
+        String p1;
+        String p2;
+
+        aEscrever.lock();
+        try {
+            p1 = obterNomeProduto();
+            p2 = obterNomeProduto();
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            boolean b = facade.venderDoisProdutos(p1, p2);
+
+            try {
+                if (b) bqueue.put("[ " + p1 + " e " + p2 + " vendidos simultaneamente. ]");
+                else bqueue.put("[ " + p1 + " e " + p2 + " não foram vendidos simultaneamente hoje. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     //nVendasSeguidas(int n)
     private void nVendasSeguidas() {
-        int n = input.lerInt("Nº de vendas consecutivas a considerar: ", "Deve inserir um número superior a 1", i -> i>1);
-        String res = facade.nVendasSeguidas(n);
-        System.out.println("O primeiro produto a efetuar " + n + " vendas consecutivas foi: " + res); //send to blocking queue ??
+        int n;
+
+        aEscrever.lock();
+        try {
+            n = input.lerInt("Nº de vendas consecutivas a considerar: ", "Deve inserir um número superior a 1", i -> i>1);
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            String res = facade.nVendasSeguidas(n);
+
+            try {
+                bqueue.put("[ O primeiro produto a efetuar " + n + " vendas consecutivas foi: " + res + " ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    private void startPrinter() {
+        new Thread(() -> {
+            try {
+                while (true) {
+                    String msg = bqueue.get();
+
+                    aEscrever.lock();
+                    try {
+                        System.out.println(msg);
+                    } finally {
+                        aEscrever.unlock();
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 }
