@@ -316,7 +316,7 @@ public class UI {
 
                     aEscrever.lock();
                     try {
-                        System.out.println(msg);
+                        System.out.println("\n" +msg);
                     } finally {
                         aEscrever.unlock();
                     }
