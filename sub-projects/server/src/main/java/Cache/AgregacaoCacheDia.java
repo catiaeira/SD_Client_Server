@@ -1,3 +1,7 @@
+package Cache;
+
+import utils.Agregacao;
+
 import java.util.HashMap;
 
 import java.util.Map;
