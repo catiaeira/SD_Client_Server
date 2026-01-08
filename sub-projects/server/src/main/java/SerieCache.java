@@ -1,7 +1,5 @@
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedList;
+import java.io.*;
+import java.util.*;
 import java.util.concurrent.locks.*;
 
 /**
@@ -91,13 +89,7 @@ public class SerieCache {
 
         boolean free = removeAvailableLRUfromCache ();
         if (!free) {
-            /*
-            todo
-             Enunciado diz:
-                Neste caso, se já estiverem S séries em memória a serem processadas,
-                a informação lida do disco deve ir sendo processada e descartada ao
-                longo da agregação de modo a não exceder o limite S
-             */
+           return serie;
         }
             // adiciona à cache
         try {
@@ -149,11 +141,37 @@ public class SerieCache {
     }
 
     /**
-     * Lê do disco e obtém todas a série do dia
+     * Lê do disco e obtém a série do dia
      * @param dia O dia pretendido
      * @return A série do dia pretendido
      */
-    public Serie getFromDisk (int dia) {                    // placeholder
-        return new Serie();
+    public Serie getFromDisk(int dia) {
+        final String FILEPATH = "series.txt";
+
+        File file = new File(FILEPATH);
+        if (!file.exists()) {
+            return null;
+        }
+        try (DataInputStream dis = new DataInputStream(new BufferedInputStream(new FileInputStream(file)))) {
+            while (true) {
+                Serie s = Serie.deserializeSerie(dis);
+                if (s.dia == dia) {
+                    return s;
+                }
+            }
+        } catch (EOFException e) {
+            return null;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+    public void writeToDisk (Serie serie) {
+        final String FILEPATH = "series.txt";
+        try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(FILEPATH, true)))) {
+            serie.serializeSerie(dos);
+        } catch  (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
