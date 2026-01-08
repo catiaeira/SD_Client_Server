@@ -284,7 +284,8 @@ public class UI {
             String res = facade.nVendasSeguidas(n);
 
             try {
-                bqueue.put("[ O primeiro produto a efetuar " + n + " vendas consecutivas foi: " + res + " ]");
+                if(res!=null) bqueue.put("[ O primeiro produto a efetuar " + n + " vendas consecutivas foi: " + res + " ]");
+                else bqueue.put("[ Nenhum produto efetuou " + n + " vendas consecutivas hoje. ]");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
