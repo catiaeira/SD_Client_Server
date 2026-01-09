@@ -3,6 +3,8 @@ package workers;
 import java.util.ArrayList;
 import java.util.List;
 
+import Cache.AgregacaoCache;
+import utils.Agregacao;
 import utils.BQueue;
 import utils.Evento;
 import utils.Mensagem;
@@ -12,9 +14,11 @@ import utils.Resposta;
 public class RequestHandler implements Runnable {
     
     private BQueue<Mensagem> requests;
+    private AgregacaoCache agregacaoCache;
 
-    public RequestHandler(BQueue<Mensagem> requests) {
+    public RequestHandler(BQueue<Mensagem> requests, AgregacaoCache agregacaoCache) {
         this.requests = requests;
+        this.agregacaoCache = agregacaoCache;
     }
     
     public void run() {
@@ -30,7 +34,7 @@ public class RequestHandler implements Runnable {
                 return;
             }
 
-            ans = processaPedido(req);
+            ans = this.processaPedido(req);
 
             try {
                 req.sendQueue.put(ans);
@@ -41,15 +45,11 @@ public class RequestHandler implements Runnable {
         }
     }
 
-    private static Resposta processaPedido(Request req) {
+    private Resposta processaPedido(Request req) {
         Resposta ans = null;
 
         // TODO: interagir com os gestores de informação para obter as respostas aos pedidos
-        boolean b;
-        int i;
-        double d;
-        List<Evento> l;
-        String s;
+        Agregacao a = null;
 
         switch (req.tipo) {
             case 3:
@@ -63,37 +63,37 @@ public class RequestHandler implements Runnable {
                 break;
 
             case 5:
-                i = 42;
-                ans = new Resposta(req.tipo, req.id, true, false, i, 0, null, null);
+                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                ans = new Resposta(req.tipo, req.id, true, false, a.quantidade, 0, null, null);
                 break;
                 
             case 6:
-                d = 4.2;
-                ans = new Resposta(req.tipo, req.id, true, false, 0, d, null, null);
+                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                ans = new Resposta(req.tipo, req.id, true, false, a.numVendas, 0, null, null);
                 break;
 
             case 7:
-                d = 4.2;
-                ans = new Resposta(req.tipo, req.id, true, false, 0, d, null, null);
+                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                ans = new Resposta(req.tipo, req.id, true, false, 0, a.precoMedio, null, null);
                 break;
 
             case 8:
-                d = 4.2;
-                ans = new Resposta(req.tipo, req.id, true, false, 0, d, null, null);
+                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                ans = new Resposta(req.tipo, req.id, true, false, 0, a.precoMax, null, null);
                 break;
 
             case 9:
-                l = new ArrayList<Evento>();
+                List<Evento> l = new ArrayList<Evento>();
                 ans = new Resposta(req.tipo, req.id, true, false, 0, 0, l, null);
                 break;
 
             case 10:
-                b = false;
+                boolean b = false;
                 ans = new Resposta(req.tipo, req.id, true, b, 0, 0, null, null);
                 break;
 
             case 11:
-                s = "whey";
+                String s = "whey";
                 ans = new Resposta(req.tipo, req.id, true, false, 0, 0, null, s);
                 break;
         

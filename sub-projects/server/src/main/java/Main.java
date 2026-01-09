@@ -17,14 +17,14 @@ public class Main {
         AgregacaoCache agregacaoCache = new AgregacaoCache(serieCache);
 
         try (ServerSocket ss = new ServerSocket(12345)) {
-            atenderClientes(ss);
+            atenderClientes(ss, agregacaoCache);
         }
         catch (IOException ioe) {
             System.out.println("Failed to initialize server socket");
         }
     }
 
-    private static void atenderClientes(ServerSocket ss) {
+    private static void atenderClientes(ServerSocket ss, AgregacaoCache agregacaoCache) {
 
         Socket s = null;
         UserManager users = new UserManager();
@@ -34,7 +34,7 @@ public class Main {
         Thread[] workers = new Thread[maxWorkers];
         BQueue<Mensagem> requestQueue = new BQueue<>(1000);
         for(int i = 0; i < maxWorkers; i++) {
-            workers[i] = new Thread(new RequestHandler(requestQueue));
+            workers[i] = new Thread(new RequestHandler(requestQueue, agregacaoCache));
             workers[i].start();
         }
 

@@ -113,7 +113,7 @@ public class ClienteFacade implements FacadeInterface {
         else return -1;
     }
 
-    public double agregacaoVolume(String nomeProduto, int dias){
+    public int agregacaoVolume(String nomeProduto, int dias){
         int id = this.ids.nextId();
 
         Request r = new Request(6, id, nomeProduto, null, dias, 0, null);
@@ -127,7 +127,7 @@ public class ClienteFacade implements FacadeInterface {
         
         Resposta ans = this.demultiplexer.get(id);
 
-        if(ans != null && ans.valid) return ans.d;
+        if(ans != null && ans.valid) return ans.i;
         else return -1;
     }
 

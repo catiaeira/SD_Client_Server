@@ -50,7 +50,7 @@ public interface FacadeInterface {
      *
      * @return volume de vendas
      */
-    public double agregacaoVolume(String nomeProduto, int dias);
+    public int agregacaoVolume(String nomeProduto, int dias);
 
     /**
      * Devolve o preço médio de venda de um produto p nos últimos d dias anteriores.

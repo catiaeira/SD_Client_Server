@@ -60,7 +60,7 @@ public class Resposta implements Mensagem{
                 break;
 
             case 6:
-                dos.writeDouble(this.d);
+                dos.writeInt(this.i);
                 break;
         
             case 7:
@@ -133,7 +133,7 @@ public class Resposta implements Mensagem{
                 break;
 
             case 6:
-                d = dis.readDouble();
+                i = dis.readInt();
                 r = new Resposta(tipo, id, valid, false, 0, d, null, null);
                 break;
         
