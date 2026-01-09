@@ -76,8 +76,12 @@ public class AgregacaoCacheDia {
             lock.writeLock().unlock();
         }
 
-        // calculamos a agregação
-        Agregacao resultadoCalculado = new Agregacao(dia, produto, serieCache);
+        Agregacao resultadoCalculado;
+        if (serieCache.get(dia) == null) {
+            resultadoCalculado = new Agregacao(dia, produto);
+        } else {
+            resultadoCalculado = new Agregacao(dia, produto, serieCache);
+        }
 
         // guardamos
         lock.writeLock().lock();

@@ -11,7 +11,16 @@ public class Agregacao {
     public final double precoMedio;
     public final double precoMax;
     public final int numVendas;
-    public final int tipo;
+
+
+    public Agregacao(int dia, String nomeProduto) {
+        this.dia = dia;
+        this.nomeProduto = nomeProduto;
+        this.quantidade = 0;
+        this.precoMedio = 0;
+        this.precoMax = 0;
+        this.numVendas = 0;
+    }
 
     public Agregacao(int dia, String nomeProduto, SerieCache serieCache) { // agregação de um só dia
         if (serieCache == null) throw new NullPointerException("SerieCache é null");
@@ -21,21 +30,25 @@ public class Agregacao {
         double precoMax = 0;
         int numVendas = 0;
         SerieCache.SerieEntry serieEntry = serieCache.get(dia);
-
-        for (Evento evento : serieEntry.getSerie().eventos) {
-            if (evento.nomeProduto.equals(nomeProduto)) {
-                quantidadeCount += evento.quantidade;
-                precoMax += evento.preco;
-                numVendas++;
+        if (serieEntry != null) {
+            serieEntry.lock.lock();
+            try {
+                for (Evento evento : serieEntry.getSerie().eventos) {
+                    if (evento.nomeProduto.equals(nomeProduto)) {
+                        quantidadeCount += evento.quantidade;
+                        precoMax += evento.preco;
+                        numVendas++;
+                    }
+                }
+            } finally {
+                serieEntry.lock.unlock();
+                serieCache.stopUsingEntry(serieEntry);
             }
         }
-        serieCache.stopUsingEntry(serieEntry);
-
         this.quantidade = quantidadeCount;
         this.precoMax = numVendas > 0 ? precoMax/numVendas : precoMax;
         this.precoMedio = precoMax;                             // como é só de um,
         this.numVendas = numVendas;
-        this.tipo = 0;
     }
     public Agregacao(Set<Agregacao> agregacoes) { // agregação a partir de outras (junta os dados)
         String nomeProduto = null;
@@ -61,6 +74,5 @@ public class Agregacao {
         this.precoMax = precoMax;
         this.numVendas = numVendas;
         this.precoMedio = count > 0 ? precoSum / count : precoSum;
-        this.tipo = 0;
     }
 }

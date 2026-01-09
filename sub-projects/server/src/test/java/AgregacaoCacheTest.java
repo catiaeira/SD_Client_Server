@@ -1,8 +1,11 @@
 import Cache.AgregacaoCache;
+import Cache.SerieCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import utils.Agregacao;
+import utils.Evento;
+import utils.Serie;
 
 import java.util.*;
 import java.util.concurrent.*;
@@ -19,14 +22,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Criados com auxílio a GEN AI.
  */
 class AgregacaoCacheTest {
-
+    SerieCache serieCache = new SerieCache(5);
     private AgregacaoCache cache;
 
     @BeforeEach
     void setUp() {
-        cache = new AgregacaoCache(null);
-    }
+        serieCache = new SerieCache(10);
+        HashSet <Evento> eventos = new HashSet<>();
+        eventos.add (new Evento("batata", 5, 3.0));
+        eventos.add (new Evento("carne", 1, 3.0));
+        eventos.add (new Evento("batata", 2, 3.0));
+        serieCache.add(new Serie(1, eventos));
 
+        cache = new AgregacaoCache(serieCache);
+    }
     /* Prompt:
         Gera testes unitários básicos onde novas entradas são criadas quando não existem e
         se garante que agregações de dias diferentes são instâncias diferentes */
@@ -307,7 +316,7 @@ class AgregacaoCacheTest {
             });
         }
 
-        assertTrue(latch.await(60, TimeUnit.SECONDS),
+        assertTrue(latch.await(10, TimeUnit.SECONDS),
                 "Deadlock ou bloqueio detectado - teste não completou a tempo");
 
         System.out.println("Total de operações: " + totalOperacoes.get());

@@ -1,5 +1,6 @@
 package Cache;
 
+import utils.Evento;
 import utils.Serie;
 
 import java.io.*;
@@ -34,7 +35,7 @@ public class SerieCache {
      */
     public static class SerieEntry {
         private final Serie serie;
-        private final ReentrantLock lock = new ReentrantLock();
+        public final ReentrantLock lock = new ReentrantLock();
         private int threadsAUsar = 0;
 
         public SerieEntry(Serie serie) {
@@ -74,6 +75,28 @@ public class SerieCache {
         }
     }
 
+    public void addEvento(Evento evento) {
+        lock.writeLock().lock();
+        try {
+            SerieEntry s = map.get(currDia);
+            if (s == null) {
+                Serie novaSerie = new Serie(currDia, new HashSet<>());
+                s = new SerieEntry(novaSerie);
+                map.put(currDia, s);
+            }
+
+            s.lock.lock();
+            try {
+                s.getSerie().eventos.add(evento);
+                LRUList.remove(currDia);
+                LRUList.addFirst(currDia);
+            } finally {
+                s.lock.unlock();
+            }
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
     /**
      * Adicionar uma série a ser guardada.
      * @param serie A série a ser adicionada
