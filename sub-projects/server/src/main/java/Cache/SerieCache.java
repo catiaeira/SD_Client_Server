@@ -27,7 +27,7 @@ public class SerieCache {
         loadToIndex();
     }
     public void incrementDay() {
-        this.currDia = currDia ++;
+        this.currDia++;
     }
 
     /**
