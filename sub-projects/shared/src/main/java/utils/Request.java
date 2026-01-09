@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
-public class Request {
+public class Request implements Mensagem {
     public final int tipo;
     public final int id;
     public final String s1;
