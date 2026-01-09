@@ -178,7 +178,7 @@ class SerieCacheTest {
     @Test
     @DisplayName("Não deve expulsar o dia corrente")
     void testNaoExpulsaDiaCorrente() {
-        cache.setCurrDia(1);
+        cache.incrementDay();
 
         SerieCache.SerieEntry entry1 = cache.get(1);
         cache.stopUsingEntry(entry1);

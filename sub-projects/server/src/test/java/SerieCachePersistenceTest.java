@@ -123,7 +123,14 @@ class SerieCachePersistenceTest {
         cache.stopUsingEntry(cache.get(2));
         cache.stopUsingEntry(cache.get(3));
 
-        cache.setCurrDia(99);
+        cache.incrementDay();
+        cache.incrementDay();
+        cache.incrementDay();
+        cache.incrementDay();
+        cache.incrementDay();
+        cache.incrementDay();
+        cache.incrementDay();
+
 
         // 5. Esta chamada vai expulsar o dia 1
         cache.get(4);

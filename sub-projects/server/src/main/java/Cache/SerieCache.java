@@ -26,8 +26,8 @@ public class SerieCache {
         this.MAX_DIAS = maxDias;
         loadToIndex();
     }
-    public void setCurrDia(int currDia) {
-        this.currDia = currDia;
+    public void incrementDay() {
+        this.currDia = currDia ++;
     }
 
     /**
