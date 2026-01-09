@@ -75,6 +75,38 @@ public class SerieCache {
     }
 
     /**
+     * Adicionar uma série a ser guardada.
+     * @param serie A série a ser adicionada
+     */
+    public void add(Serie serie) {
+        if (serie == null) return;
+        int dia = serie.dia;
+        lock.writeLock().lock();
+        try {
+            if (map.containsKey(dia)) {
+                LRUList.remove(dia); // colocar na cabeça
+                LRUList.addFirst(dia);
+            }
+
+            if (map.size() >= MAX_DIAS) {
+                boolean removido = removeAvailableLRUfromCache();
+                if (!removido) {
+                    writeToDisk(serie); // se não conseguir espaço, vai para disco
+                    return;
+                }
+            }
+
+            SerieEntry entry = new SerieEntry(serie);
+            map.put(serie.dia, entry);
+
+            LRUList.addFirst(serie.dia);
+
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
+
+    /**
      * Devolve a série de um determinado dia.
      * Se estiver em cache, pôr na cabeça da lista LRU.
      * Se não, buscar ao disco. Caso a cache esteja cheia, expulsar a última da lista LRU
