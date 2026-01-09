@@ -1,7 +1,7 @@
+import utils.Evento;
+
 import java.util.List;
 import java.util.Set;
-
-import utils.Evento;
 
 public interface FacadeInterface {
 

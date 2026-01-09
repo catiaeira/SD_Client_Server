@@ -35,7 +35,7 @@ public class AgregacaoCache {
         } catch (InterruptedException e) {
             System.out.println("Erro ao obter a agregação do produto " + produto + " no dia " + dia + ": " + e.getMessage());
             Thread.currentThread().interrupt();
-            return null;
+            throw new RuntimeException("Thread interrompida", e);
         } finally {
             lock.readLock().unlock();
         }
@@ -43,7 +43,7 @@ public class AgregacaoCache {
         // criação da cache do dia se ainda não existe
         lock.writeLock().lock();
         try {
-            cacheDia = agregacoesPorDia.get(dia);
+            cacheDia = agregacoesPorDia.get(dia); // double-check
             if (cacheDia == null) {
                 cacheDia = new AgregacaoCacheDia(dia);
                 agregacoesPorDia.put(dia, cacheDia);

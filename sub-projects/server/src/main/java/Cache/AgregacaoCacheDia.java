@@ -19,7 +19,7 @@ public class AgregacaoCacheDia {
 
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    AgregacaoCacheDia(int dia) {
+    public AgregacaoCacheDia(int dia) {
         this.dia = dia;
     }
 
@@ -54,6 +54,10 @@ public class AgregacaoCacheDia {
         }
         try {
             lock.writeLock().lock();
+            // verificar novamente se não foi calculado ao largar o lock
+            Agregacao res = resultados.get(produto);
+            if (res != null) return res;
+
             // caso não exista a agregação, verificamos se alguém já a está a calcular
             estado = emCalculo.get(produto);
             if (estado == null) {           // ainda não, então temos que a calcular
@@ -92,9 +96,9 @@ public class AgregacaoCacheDia {
     /**
      * Faz o cálculo da agregação
      */
-    private Agregacao calcularAgregacao(String produto, int dia) { // PLACEHOLDER !
+    protected Agregacao calcularAgregacao(String produto, int dia) { // PLACEHOLDER !
 
-        return new Agregacao();
+        return new Agregacao(0, "");
     }
 }
 
