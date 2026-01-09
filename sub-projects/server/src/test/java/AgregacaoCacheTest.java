@@ -24,7 +24,7 @@ class AgregacaoCacheTest {
 
     @BeforeEach
     void setUp() {
-        cache = new AgregacaoCache();
+        cache = new AgregacaoCache(null);
     }
 
     /* Prompt:

@@ -1,6 +1,9 @@
 import Cache.AgregacaoCacheDia;
+import Cache.SerieCache;
 import org.junit.jupiter.api.*;
 import utils.Agregacao;
+import utils.Evento;
+import utils.Serie;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.concurrent.*;
@@ -12,12 +15,19 @@ import java.util.*;
  * Criados com auxílio a GEN AI.
  */
 class AgregacaoCacheDiaTest {
-
+    SerieCache serieCache = new SerieCache(5);
     private AgregacaoCacheDia cacheDia;
 
     @BeforeEach
     void setUp() {
-        cacheDia = new AgregacaoCacheDia(1);
+        serieCache = new SerieCache(10);
+        HashSet <Evento> eventos = new HashSet<>();
+        eventos.add (new Evento("batata", 5, 3.0));
+        eventos.add (new Evento("carne", 1, 3.0));
+        eventos.add (new Evento("batata", 2, 3.0));
+        serieCache.add(new Serie(1, eventos));
+
+        cacheDia = new AgregacaoCacheDia(1, serieCache);
     }
 
     @Test
@@ -140,27 +150,33 @@ class AgregacaoCacheDiaTest {
 
         CountDownLatch permitirConclusaoCalculo = new CountDownLatch(1);
         CountDownLatch todasTerminaram = new CountDownLatch(numThreads);
-
         CountDownLatch threadEntrouNoCalculo = new CountDownLatch(1);
 
-        AgregacaoCacheDia cache = new AgregacaoCacheDia(1) {
+        SerieCache serieCacheMock = new SerieCache(10) {
             @Override
-            protected Agregacao calcularAgregacao(String produto, int dia) {
+            public SerieEntry get(int dia) {
                 int atual = threadsNoCalculo.incrementAndGet();
-                maxThreadsNoCalculo.updateAndGet(m -> Math.max(m, atual));
+                synchronized (maxThreadsNoCalculo) {
+                    if (atual > maxThreadsNoCalculo.get()) maxThreadsNoCalculo.set(atual);
+                }
 
                 threadEntrouNoCalculo.countDown();
                 try {
                     permitirConclusaoCalculo.await();
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    threadsNoCalculo.decrementAndGet();
                 }
-
-                threadsNoCalculo.decrementAndGet();
-                return new Agregacao(dia, produto);
+                return super.get(dia); // Retorna o comportamento original
             }
         };
 
+        HashSet<Evento> eventos = new HashSet<>();
+        eventos.add(new Evento(produto, 5, 10.0));
+        serieCacheMock.add(new Serie(1, eventos));
+
+        AgregacaoCacheDia cache = new AgregacaoCacheDia(1, serieCacheMock);
         List<Agregacao> resultados = new CopyOnWriteArrayList<>();
 
         for (int i = 0; i < numThreads; i++) {
@@ -175,22 +191,18 @@ class AgregacaoCacheDiaTest {
             }).start();
         }
 
-        assertTrue(threadEntrouNoCalculo.await(2, TimeUnit.SECONDS), "A thread principal nunca chegou a calcular");
+        assertTrue(threadEntrouNoCalculo.await(2, TimeUnit.SECONDS), "Nenhuma thread chegou a iniciar o cálculo");
 
-        // nenhuma situação deve permitir mais de uma thread a calcular
-        assertEquals(1, maxThreadsNoCalculo.get(),
-                "Mais de uma thread entrou no cálculo simultaneamente");
+        assertEquals(1, maxThreadsNoCalculo.get(), "Mais de uma thread entrou no bloco de cálculo!");
 
-        // libertar o cálculo
         permitirConclusaoCalculo.countDown();
 
-        assertTrue(todasTerminaram.await(5, TimeUnit.SECONDS));
+        assertTrue(todasTerminaram.await(5, TimeUnit.SECONDS), "As threads demoraram demasiado a terminar");
 
-        // todas devem receber exatamente a mesma instância
         assertEquals(numThreads, resultados.size());
         Agregacao primeira = resultados.get(0);
         for (Agregacao ag : resultados) {
-            assertSame(primeira, ag);
+            assertSame(primeira, ag, "As threads receberam instâncias diferentes de Agregacao");
         }
     }
 

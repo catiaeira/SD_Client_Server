@@ -15,7 +15,11 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 public class AgregacaoCache {
     Map<Integer, AgregacaoCacheDia> agregacoesPorDia = new HashMap<>();
     ReadWriteLock lock = new ReentrantReadWriteLock();
+    SerieCache serieCache;
 
+    public AgregacaoCache(SerieCache serieCache) {
+        this.serieCache = serieCache;
+    }
     /**
      * Retorna a agregação de um determinado produto num determinado dia
      * Se não existir, calcula-a
@@ -45,7 +49,7 @@ public class AgregacaoCache {
         try {
             cacheDia = agregacoesPorDia.get(dia); // double-check
             if (cacheDia == null) {
-                cacheDia = new AgregacaoCacheDia(dia);
+                cacheDia = new AgregacaoCacheDia(dia, serieCache);
                 agregacoesPorDia.put(dia, cacheDia);
             }
         } finally {

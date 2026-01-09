@@ -2,12 +2,17 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+import Cache.AgregacaoCache;
+import Cache.SerieCache;
 import utils.UserManager;
 import workers.LoginRegistoHandler;
 
 public class Main {
     public static void main(String[] args) {
-        
+        final int MAX_DAYS = 5;
+        SerieCache serieCache = new SerieCache(MAX_DAYS);
+        AgregacaoCache agregacaoCache = new AgregacaoCache(serieCache);
+
         try (ServerSocket ss = new ServerSocket(12345)) {
             atenderClientes(ss);
         }

@@ -17,10 +17,12 @@ public class AgregacaoCacheDia {
     private final Map<String, Agregacao> resultados = new HashMap<>();
     private final Map<String, EstadoEmCalculo> emCalculo = new HashMap<>();
 
+    private final SerieCache serieCache;
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    public AgregacaoCacheDia(int dia) {
+    public AgregacaoCacheDia(int dia, SerieCache serieCache) {
         this.dia = dia;
+        this.serieCache = serieCache;
     }
 
     /**
@@ -75,7 +77,7 @@ public class AgregacaoCacheDia {
         }
 
         // calculamos a agregação
-        Agregacao resultadoCalculado = calcularAgregacao(produto, this.dia);
+        Agregacao resultadoCalculado = new Agregacao(dia, produto, serieCache);
 
         // guardamos
         lock.writeLock().lock();
@@ -91,14 +93,6 @@ public class AgregacaoCacheDia {
         } finally {
             lock.writeLock().unlock();
         }
-    }
-
-    /**
-     * Faz o cálculo da agregação
-     */
-    protected Agregacao calcularAgregacao(String produto, int dia) { // PLACEHOLDER !
-
-        return new Agregacao(0, "");
     }
 }
 
