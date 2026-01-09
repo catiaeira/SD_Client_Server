@@ -74,27 +74,98 @@ public class ClienteFacade implements FacadeInterface {
         return ans != null && ans.valid && ans.b;
     }
 
-    public boolean autenticar(String userName, String password){return true;}
+    public boolean autenticar(String userName, String password){
+        int id = this.ids.nextId();
+
+        Request r = new Request(2, id, userName, password, 0, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        return ans != null && ans.valid && ans.b;
+    }
 
     public void adicionarEvento(String nomeProduto, int quantidade, double preco){}
 
     public void comecarNovoDia(){}
 
     public int agregacaoQuantidade(String nomeProduto, int dias) {
+        int id = this.ids.nextId();
+
+        Request r = new Request(5, id, nomeProduto, null, dias, 0, null);
+        
         try {
-            Thread.sleep(7000);
+            this.sendQueue.put(r);
         }
         catch (InterruptedException ie) {
-            ie.printStackTrace();
+            System.out.println("Failed to insert in the send queue");
         }
-        return 7;
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) return ans.i;
+        else return -1;
     }
 
-    public double agregacaoVolume(String nomeProduto, int dias){return 10;}
+    public double agregacaoVolume(String nomeProduto, int dias){
+        int id = this.ids.nextId();
 
-    public double agregacaoPrecoMedio(String nomeProduto, int dias){return 5;}
+        Request r = new Request(6, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
 
-    public double agregacaoPrecoMaximo(String nomeProduto, int dias){return 12;}
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
+
+    public double agregacaoPrecoMedio(String nomeProduto, int dias){
+        int id = this.ids.nextId();
+
+        Request r = new Request(7, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
+
+    public double agregacaoPrecoMaximo(String nomeProduto, int dias){
+        int id = this.ids.nextId();
+
+        Request r = new Request(8, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
 
     public List<Evento> listaEventos(Set<String> nomesProdutos){return new ArrayList<Evento>();}
 

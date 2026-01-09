@@ -20,9 +20,9 @@ public class LoginRegistoHandler implements Runnable {
     private DataInputStream dis;
     private DataOutputStream dos;
     private BQueue<Mensagem> sendQueue;
-    private BQueue<Mensagem> receiveQueue;
+    private BQueue<Mensagem> requestQueue;
 
-    public LoginRegistoHandler(Socket socket, int workers, UserManager users) {
+    public LoginRegistoHandler(Socket socket, UserManager users, BQueue<Mensagem> requestQueue) {
         this.socket = socket;
         this.users = users;
         try {
@@ -36,69 +36,85 @@ public class LoginRegistoHandler implements Runnable {
         this.sendQueue = new BQueue<>(1000);
         Thread sender = new Thread(new Sender(this.sendQueue, this.dos));
         sender.start();
-        this.receiveQueue = new BQueue<>(1000);
+        this.requestQueue = requestQueue;
     }
 
     public void run() {
         // primeiro faz-se a autenticação/registo do cliente e só depois é que se instanciam
         // as threads de respostas e a de escrita
-
+    
         Request r = null;
-        try {
-            r = Request.deserialize(dis);
-        }
-        catch (IOException ioe) {
-            System.out.println("Erro ao desserializar um request");
-            return;
-        }
-
-        if(!(r.tipo == 1 || r.tipo == 2)) {
-            try {
-                this.sendQueue.put(new Resposta(r.tipo, r.id, false, false, 0, 0, null, null));
-            }
-            catch (InterruptedException ie) {
-                System.out.println("Interrompido ao inserir resposta na queue");
-            }
-            return;
-        }
-        
-        // registo
-        if(r.tipo == 1) {
-            boolean existe = false;
-            if(this.users.exists(r.s1)) {
-                existe = true;
-            }
-            else {
-                this.users.addUser(r.s1, r.s2);
-            }
-            try {
-                this.sendQueue.put(new Resposta(r.tipo, r.id, true, !existe, 0, 0, null, null));
-            }
-            catch (InterruptedException ie) {
-                System.out.println("Interrompido ao inserir na queue");
-            }
-        }
-
-        // autenticação
         boolean autenticado = false;
-        if(r.tipo == 2) {
-            if(this.users.validaAcesso(r.s1, r.s2)) {
-                autenticado = true;
-            }
+        while(!autenticado) {
+
             try {
-                this.sendQueue.put(new Resposta(r.tipo, r.id, true, autenticado, 0, 0, null, null));
+                r = Request.deserialize(dis, this.sendQueue);
+            }
+            catch (IOException ioe) {
+                System.out.println("Erro ao desserializar um request");
+                return;
+            }
+
+            if(!(r.tipo == 1 || r.tipo == 2)) {
+                try {
+                    this.sendQueue.put(new Resposta(r.tipo, r.id, false, false, 0, 0, null, null));
+                }
+                catch (InterruptedException ie) {
+                    System.out.println("Interrompido ao inserir resposta na queue");
+                }
+                continue;
+            }
+            
+            // registo
+            if(r.tipo == 1) {
+                boolean existe = false;
+                if(this.users.exists(r.s1)) {
+                    existe = true;
+                }
+                else {
+                    this.users.addUser(r.s1, r.s2);
+                }
+                try {
+                    this.sendQueue.put(new Resposta(r.tipo, r.id, true, !existe, 0, 0, null, null));
+                }
+                catch (InterruptedException ie) {
+                    System.out.println("Interrompido ao inserir na queue");
+                }
+            }
+            // autenticação
+            else {
+                if(this.users.validaAcesso(r.s1, r.s2)) {
+                    autenticado = true;
+                }
+                try {
+                    this.sendQueue.put(new Resposta(r.tipo, r.id, true, autenticado, 0, 0, null, null));
+                }
+                catch (InterruptedException ie) {
+                    System.out.println("Interrompido ao inserir na queue");
+                }
+            }
+        }
+
+        System.out.println("Utilizador " + r.s1 + " autenticado com sucesso");
+
+        Request req = null;
+        while(true) {
+
+            try {
+                req = Request.deserialize(this.dis, this.sendQueue);
+            }
+            catch (IOException ioe) {
+                System.out.println("Failed to serialize");
+                return;
+            }
+
+            try {
+                this.requestQueue.put(req);
             }
             catch (InterruptedException ie) {
-                System.out.println("Interrompido ao inserir na queue");
+                System.out.println("Interrupted while inserting a request in the queue");
+                return;
             }
         }
-
-        if(autenticado) {
-            System.out.println("Utilizador " + r.s1 + " autenticado");
-        }
-
-        // É PRECISO TER UMA BQ PARA OS WORKERS LEREM OS PEDIDOS E UMA BQ PARA OS WORKERS ESCREVEREM AS RESPOSTAS
-        // ESTA LOGINREGISTOHANDLER VAI PROCESSAR O LOGIN DO GAJO E FICAR À ESCUTA DE PEDIDOS
-        // PROVAVELMENTE TER OUTRA THREAD A TRATAR DAS ESCRITAS
     }
 }
