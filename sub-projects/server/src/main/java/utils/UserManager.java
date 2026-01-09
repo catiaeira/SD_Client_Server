@@ -72,7 +72,7 @@ public class UserManager {
             return this.users.containsKey(username);
         }
         finally {
-            this.l.readLock().lock();
+            this.l.readLock().unlock();
         }
     }
 }
