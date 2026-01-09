@@ -42,4 +42,15 @@ public class UserInput {
         }, Integer::parseInt);
     }
 
+    public double lerDouble(String prompt, String erro, Predicate<Double> validate) {
+        return (Double) this.ler(prompt, erro, s -> {
+            try {
+                double d = Double.parseDouble(s);
+                return validate.test(d);
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }, Double::parseDouble);
+    }
+
 }

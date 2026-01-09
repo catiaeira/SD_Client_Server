@@ -87,6 +87,7 @@ public class UI {
         opcoes.add("Ver transações de dado produto");
         opcoes.add("Vendas simultâneas");
         opcoes.add("Vendas consecutivas");
+        opcoes.add("Adicionar evento");
 
         if (type.equals("Administrador")) {
             opcoes.add("Começar novo dia");
@@ -103,9 +104,10 @@ public class UI {
         menu.setHandler(5, this::listaEventos);
         menu.setHandler(6, this::venderDoisProdutos);
         menu.setHandler(7, this::nVendasSeguidas);
+        menu.setHandler(8, this::adicionarEvento);
 
         if (type.equals("Administrador")) {
-            menu.setHandler(8, facade::comecarNovoDia);
+            menu.setHandler(9, facade::comecarNovoDia);
         }
 
         return menu;
@@ -297,6 +299,36 @@ public class UI {
             try {
                 if(res!=null) bqueue.put("[ O primeiro produto a efetuar " + n + " vendas consecutivas foi: " + res + " ]");
                 else bqueue.put("[ Nenhum produto efetuou " + n + " vendas consecutivas hoje. ]");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    //adicionarEvento(String nomeProduto, int quantidade, double preco)
+    private void adicionarEvento() {
+        String produto;
+        int quantidade;
+        double preco;
+
+        aEscrever.lock();
+        try {
+            produto = obterNomeProduto();
+            quantidade = input.lerInt("Quantidade vendida: ",
+                    "Deve inserir um número maior que 0.",
+                    i -> i>0);
+            preco = input.lerDouble("Preço da unidade: ",
+                    "Deve inserir um valor maior que 0.",
+                    i -> i>0);
+        } finally {
+            aEscrever.unlock();
+        }
+
+        executor.submit(() -> {
+            facade.adicionarEvento(produto, quantidade, preco);
+
+            try {
+                bqueue.put("[ Evento adicionado: Venda de " + quantidade + " unidades de " + produto + " a " + preco + " cada unidade. ]");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
