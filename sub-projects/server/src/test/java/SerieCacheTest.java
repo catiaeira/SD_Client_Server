@@ -10,6 +10,7 @@ import java.io.*;
 
 /**
  * Testes para SerieCache usando a classe Serie real
+ * Criados com auxílio a GEN AI.
  */
 class SerieCacheTest {
 
@@ -61,6 +62,9 @@ class SerieCacheTest {
         assertEquals(1, entry.getThreadsAUsar());
     }
 
+    /* Prompt:
+        Cria um teste unitário para validar a thread-safety de um contador de threads ativas.
+        Usa múltiplas threads simultâneas e valida se o valor final é consistente e evita race conditions */
     @Test
     @DisplayName("Deve incrementar contador de threads ao usar mesma série")
     void testMultiplasThreadsMesmaSerie() throws InterruptedException {
@@ -149,6 +153,9 @@ class SerieCacheTest {
         assertEquals(4, entry4.getSerie().dia);
     }
 
+    /* Prompt:
+        Escreve um teste que se as séries presentes na cache estiverem em uso,
+         não deve ser possível expulsá-las */
     @Test
     @DisplayName("Não deve expulsar séries em uso")
     void testNaoExpulsaSeriesEmUso() {
@@ -166,6 +173,8 @@ class SerieCacheTest {
         assertTrue(entry3.getThreadsAUsar() > 0);
     }
 
+    /* Prompt:
+        Cria um teste para validar que o dia atual não é expulso. */
     @Test
     @DisplayName("Não deve expulsar o dia corrente")
     void testNaoExpulsaDiaCorrente() {
@@ -283,6 +292,10 @@ class SerieCacheTest {
         assertEquals(0, entry.getThreadsAUsar());
     }
 
+    /* Prompt:
+        Faz um teste para caso a cache esteja cheia, todas as entradas em uso por outras threads
+        (impossibilitando a expulsão), e um utilizador pede um novo dia. O teste deve validar se
+        o sistema devolve o objeto pedido (lido do disco) sem o inserir na cache */
     @Test
     @DisplayName("Deve retornar série quando cache está cheia e não consegue expulsar")
     void testRetornaSerieSemCachearQuandoCheiaComTodasEmUso() {

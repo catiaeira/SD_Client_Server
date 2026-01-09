@@ -9,6 +9,7 @@ import java.util.*;
 
 /**
  * Testes para AgregacaoCacheDia
+ * Criados com auxílio a GEN AI.
  */
 class AgregacaoCacheDiaTest {
 
@@ -68,6 +69,9 @@ class AgregacaoCacheDiaTest {
         assertNotNull(primeira);
     }
 
+    /* Produtos
+        Gera um teste que confirme que, enquanto um produto está a ser calculado ou acedido,
+        outro pode ser processado de forma independente */
     @Test
     @DisplayName("Deve calcular produtos diferentes independentemente")
     void testProdutosDiferentes() throws InterruptedException {
@@ -79,6 +83,9 @@ class AgregacaoCacheDiaTest {
         assertNotNull(agB);
     }
 
+    /* Prompt:
+        Gera um teste onde múltiplas threads criam agregações de produtos diferentes ao mesmo tempo
+        e cada um só deve obter uma unica instancia de Agregacao */
     @Test
     @DisplayName("Múltiplas threads calculam produtos diferentes simultaneamente")
     void testMultiplosProdutosSimultaneos() throws InterruptedException {
@@ -119,6 +126,9 @@ class AgregacaoCacheDiaTest {
         }
     }
 
+    /* Prompt:
+        Cria um teste que garante que as threads esperam pelo resultado de uma agregação
+         se uma outra thread já estiver a calculá-la */
     @Test
     @DisplayName("Apenas uma thread calcula e as restantes aguardam")
     void apenasUmaThreadCalculaEnquantoOutrasAguardam() throws Exception {

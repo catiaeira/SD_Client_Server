@@ -10,6 +10,7 @@ import java.util.concurrent.*;
 
 /**
  * Testes de persistência para SerieCache
+ * Criados com auxílio a GEN AI.
  */
 class SerieCachePersistenceTest {
 
@@ -50,7 +51,11 @@ class SerieCachePersistenceTest {
         assertEquals(1, lida.dia);
         assertEquals("ProdutoA", lida.eventos.iterator().next().nomeProduto);
     }
-
+    /*
+    Prompt:
+        Gera um teste que valide se writeToDisk evita o crescimento infinito do ficheiro.
+        O teste deve tentar escrever a mesma série múltiplas vezes e garantir que o tamanho do ficheiro em bytes e o
+        tamanho do índice em memória permanecem constantes após a primeira escrita. */
     @Test
     @DisplayName("Deve impedir o crescimento infinito (Write-Once)")
     void testAntiCrescimentoInfinito() {
@@ -71,6 +76,10 @@ class SerieCachePersistenceTest {
         assertEquals(1, cache.getIndexSize());
     }
 
+    /* Prompt:
+        Preciso de um teste que simule o reinício da aplicação, e mantenha a persistência correta.
+        O teste deve popular um ficheiro com várias séries e verificar se todas as séries persistidas
+        anteriormente continuam acessíveis.*/
     @Test
     @DisplayName("Deve carregar índice corretamente ao inicializar (Persistência)")
     void testLoadIndexOnRestart() {
@@ -91,6 +100,11 @@ class SerieCachePersistenceTest {
         assertEquals(3, lida.dia);
     }
 
+    /* Prompt:
+        Escreve um teste que valide a política de substituição LRU juntamente com a persistência.
+        Deve preencher a cache até à sua capacidade máxima, marcar as entradas como não utilizadas e,
+        ao adicionar um novo elemento, verificar se a entrada menos utilizada (LRU) foi corretamente
+        removida da memória e escrita no disco. */
     @Test
     @DisplayName("Deve persistir automaticamente ao expulsar da cache (LRU)")
     void testPersistOnEviction() {
@@ -118,6 +132,8 @@ class SerieCachePersistenceTest {
         assertTrue(cache.getIndexSize() >= 1);
     }
 
+    /* Prompt:
+        Cria um stress test onde várias threads devem tentar escrever séries diferentes simultaneamente no disco. */
     @Test
     @DisplayName("Stress Test: Integridade do Índice com múltiplas threads")
     void testConcurrentIndexIntegrity() throws InterruptedException {
@@ -148,6 +164,10 @@ class SerieCachePersistenceTest {
         }
     }
 
+    /* Prompt:
+        Gera um teste para validar se o metodo getNumBytes() funciona bem.
+        O teste deve serializar uma Serie e comparar o tamanho real
+        do array de bytes gerado com o valor devolvido pelo metodo getNumBytes() */
     @Test
     @DisplayName("Deve garantir que getNumBytes está alinhado com a escrita real")
     void testByteAlignment() throws IOException {
@@ -163,6 +183,8 @@ class SerieCachePersistenceTest {
                 "getNumBytes() está desalinhado! O índice ficará corrompido.");
     }
 
+    /* Prompt:
+        Escreve um teste onde o user procura por séries que não existem. */
     @Test
     @DisplayName("Não deve adicionar entradas à cache para dias que não existem no disco")
     void testNaoCachearSeriesInexistentes() {

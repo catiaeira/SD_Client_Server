@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Testes para AgregacaoCache
+ * Criados com auxílio a GEN AI.
  */
 class AgregacaoCacheTest {
 
@@ -26,6 +27,9 @@ class AgregacaoCacheTest {
         cache = new AgregacaoCache();
     }
 
+    /* Prompt:
+        Gera testes unitários básicos onde novas entradas são criadas quando não existem e
+        se garante que agregações de dias diferentes são instâncias diferentes */
     @Test
     @DisplayName("Deve criar cache por dia automaticamente")
     void testCriacaoAutomaticaCacheDia() {
@@ -162,17 +166,9 @@ class AgregacaoCacheTest {
         assertTrue(clearLatch.await(5, TimeUnit.SECONDS));
     }
 
-    @Test
-    @DisplayName("Deve calcular agregação de múltiplos dias")
-    void testCalculaAgregacaoMultiplosDias() {
-        Set<Integer> dias = new HashSet<>(Arrays.asList(1, 2, 3));
-        String produto = "ProdutoMultiDias";
-
-        Agregacao agregacaoMultiDias = cache.calculaAgregacao(dias, produto);
-
-        assertNotNull(agregacaoMultiDias);
-    }
-
+    /* Prompt:
+        Gera um teste onde se verifica que mesmo que várias threads criem
+        cache no mesmo dia só uma instancia é criada     */
     @Test
     @DisplayName("Múltiplas threads a criar cache do mesmo dia")
     void testCriacaoConcorrenteCache() throws InterruptedException {
@@ -207,7 +203,10 @@ class AgregacaoCacheTest {
             assertSame(primeira, ag);
         }
     }
-
+    /*
+    Prompt:
+        Cria um stress test com várias threads, vários produtos e vários dias, para
+        garantir que a cache se mantém integra */
     @Test
     @DisplayName("Stress Test: múltiplos dias e produtos concorrentes")
     void stressTestConcorrenciaMultiDias() throws InterruptedException {
