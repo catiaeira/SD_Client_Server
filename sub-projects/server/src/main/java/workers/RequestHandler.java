@@ -48,7 +48,6 @@ public class RequestHandler implements Runnable {
     private Resposta processaPedido(Request req) {
         Resposta ans = null;
 
-        // TODO: interagir com os gestores de informação para obter as respostas aos pedidos
         Agregacao a = null;
 
         switch (req.tipo) {
