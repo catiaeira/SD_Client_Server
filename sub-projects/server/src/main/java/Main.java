@@ -4,8 +4,11 @@ import java.net.Socket;
 
 import Cache.AgregacaoCache;
 import Cache.SerieCache;
+import utils.BQueue;
+import utils.Mensagem;
 import utils.UserManager;
 import workers.LoginRegistoHandler;
+import workers.RequestHandler;
 
 public class Main {
     public static void main(String[] args) {
@@ -27,6 +30,14 @@ public class Main {
         UserManager users = new UserManager();
         users.addUser("admin", "admin");
 
+        int maxWorkers = 10;
+        Thread[] workers = new Thread[maxWorkers];
+        BQueue<Mensagem> requestQueue = new BQueue<>(1000);
+        for(int i = 0; i < maxWorkers; i++) {
+            workers[i] = new Thread(new RequestHandler(requestQueue));
+            workers[i].start();
+        }
+
         while(true) {
             try {
                 s = ss.accept();
@@ -37,7 +48,7 @@ public class Main {
             }
 
             System.out.println("Nova conexão");
-            Thread t = new Thread(new LoginRegistoHandler(s, 2, users));
+            Thread t = new Thread(new LoginRegistoHandler(s, users, requestQueue));
             t.start();
         }
     }

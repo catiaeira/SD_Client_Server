@@ -48,7 +48,7 @@ public class UserManager {
      * 
      * @return true se é válido, false se o username não existe ou password não bate certo
      */
-    public boolean checkUser(String username, String password) {
+    public boolean validaAcesso(String username, String password) {
         this.l.readLock().lock();
 
         try {
@@ -59,6 +59,17 @@ public class UserManager {
             if(p.equals(password)) return true;
 
             return false;
+        }
+        finally {
+            this.l.readLock().unlock();
+        }
+    }
+
+    public boolean exists(String username) {
+        this.l.readLock().lock();
+
+        try {
+            return this.users.containsKey(username);
         }
         finally {
             this.l.readLock().unlock();

@@ -9,19 +9,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import utils.BQueue;
+import utils.Demultiplexer;
 import utils.Evento;
+import utils.IDGenerator;
+import utils.Mensagem;
 import utils.Request;
+import utils.Resposta;
+import workers.ClientReceiver;
+import workers.Sender;
 
 public class ClienteFacade implements FacadeInterface {
-    // construtor instancia o socket e as DataStreams
-
-    // cada método vai enviar os argumentos para o socket 
-
-    // fazer a deserialização da lista não será trivial, tem que se discutir depois
-
+    
     private Socket s;
     private DataInputStream dis;
     private DataOutputStream dos;
+    private IDGenerator ids;
+    private BQueue<Mensagem> sendQueue;
+    private Demultiplexer demultiplexer;
 
     public ClienteFacade() {
         try {
@@ -41,135 +46,131 @@ public class ClienteFacade implements FacadeInterface {
         catch (IOException ioe) {
             System.out.println("Failed to get socket streams");
         }
+
+        this.ids = new IDGenerator();
+        this.sendQueue = new BQueue<>(1000);
+        Thread sender = new Thread(new Sender(this.sendQueue, this.dos));
+        sender.start();
+        this.demultiplexer = new Demultiplexer();
+        Thread receiver = new Thread(new ClientReceiver(this.demultiplexer, this.dis));
+        receiver.start();
     }
 
     public boolean registar(String userName, String password) {
-        Request r = new Request(1, 0, userName, password, 0, 0, null);
+        int id = this.ids.nextId();
+
+        Request r = new Request(1, id, userName, password, 0, 0, null);
+
         try {
-            r.serialize(this.dos);
+            this.sendQueue.put(r);
         }
-        catch (IOException ioe) {
-            System.out.println("Failed to serialize request");
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
         }
 
         // ler resposta
-        boolean registo = false;
+        Resposta ans = this.demultiplexer.get(id);
 
-        try {
-            int id = this.dis.readInt();
-            boolean haResposta = this.dis.readBoolean();
-            if(haResposta) {
-                registo = this.dis.readBoolean();
-                if(registo) {
-                    System.out.println("Sucesso");
-                }
-                else {
-                    System.out.println("Insucesso");
-                }
-            }
-
-        }
-        catch (IOException ioe) {
-            System.out.println("Failed to read answers from socket stream");
-        }
-
-        return registo;
+        return ans != null && ans.valid && ans.b;
     }
 
-    /**
-     *
-     *
-     * @param userName
-     * @param password
-     *
-     * @return false se o userName não existe ou password incorreta
-     */
-    public boolean autenticar(String userName, String password){return true;}
+    public boolean autenticar(String userName, String password){
+        int id = this.ids.nextId();
+
+        Request r = new Request(2, id, userName, password, 0, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        return ans != null && ans.valid && ans.b;
+    }
 
     public void adicionarEvento(String nomeProduto, int quantidade, double preco){}
 
-    /**
-     * Exclusivo para o utilizador admin
-     */
     public void comecarNovoDia(){}
 
-    /**
-     * Devolve a quantidade de unidades de um produto p vendidas nos últimos d
-     * dias anteriores.
-     * @param nomeProduto
-     * @param dias
-     *
-     * @return quantidade de vendas
-     */
     public int agregacaoQuantidade(String nomeProduto, int dias) {
+        int id = this.ids.nextId();
+
+        Request r = new Request(5, id, nomeProduto, null, dias, 0, null);
+        
         try {
-            Thread.sleep(7000);
+            this.sendQueue.put(r);
         }
         catch (InterruptedException ie) {
-            ie.printStackTrace();
+            System.out.println("Failed to insert in the send queue");
         }
-    return 7;}
+        
+        Resposta ans = this.demultiplexer.get(id);
 
-    /**
-     * Devolve o valor total das vendas de um produto p nos últimos d dias anteriores.
-     *
-     * @param nomeProduto
-     * @param dias
-     *
-     * @return volume de vendas
-     */
-    public double agregacaoVolume(String nomeProduto, int dias){return 10;}
+        if(ans != null && ans.valid) return ans.i;
+        else return -1;
+    }
 
-    /**
-     * Devolve o preço médio de venda de um produto p nos últimos d dias anteriores.
-     *
-     * @param nomeProduto
-     * @param dias
-     *
-     * @return preço médio de venda
-     */
-    public double agregacaoPrecoMedio(String nomeProduto, int dias){return 5;}
+    public double agregacaoVolume(String nomeProduto, int dias){
+        int id = this.ids.nextId();
 
-    /**
-     * Devolve o preço máximo de venda de um produto p nos últimos d dias anteriores.
-     *
-     * @param nomeProduto
-     * @param dias
-     *
-     * @return preço máximo de venda
-     */
-    public double agregacaoPrecoMaximo(String nomeProduto, int dias){return 12;}
+        Request r = new Request(6, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
 
-    /**
-     * Devolve a lista de eventos relativa aos produtos pertencentes a um conjunto c, do dia anterior d.
-     *
-     * @param nomesProdutos
-     *
-     * @return lista de eventos
-     */
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
+
+    public double agregacaoPrecoMedio(String nomeProduto, int dias){
+        int id = this.ids.nextId();
+
+        Request r = new Request(7, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
+
+    public double agregacaoPrecoMaximo(String nomeProduto, int dias){
+        int id = this.ids.nextId();
+
+        Request r = new Request(8, id, nomeProduto, null, dias, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) return ans.d;
+        else return -1;
+    }
+
     public List<Evento> listaEventos(Set<String> nomesProdutos){return new ArrayList<Evento>();}
 
-    /**
-     * Vendas simultâneas. Reportar mal tenham sido vendidos dois produtos específicos, p1 e p2 , no dia
-     * corrente, devolvendo true nesse caso. A operação deve ficar bloqueada até tal acontecer, ou até o
-     * dia terminar, devolvendo false nesse caso.
-     *
-     * @param p1
-     * @param p2
-     *
-     * @return true se foram vendidos, false se passou o dia sem vender os dois
-     */
     public boolean venderDoisProdutos(String p1, String p2){return true;}
 
-    /**
-     * Vendas consecutivas. Reportar assim que tenham sido efetuadas n vendas consecutivas de um
-     * mesmo produto no dia corrente, devolvendo o nome do produto. A operação deve ficar bloqueada
-     * até tal acontecer, ou até o dia terminar, devolvendo null nesse caso.
-     *
-     * @param n
-     *
-     * @return nome do produto vendido n vezes ou null se passou o dia sem atingir o limite
-     */
     public String nVendasSeguidas(int n){return "yippee";}
 
 }
