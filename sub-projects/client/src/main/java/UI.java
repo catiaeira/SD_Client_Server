@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 import utils.BQueue;
@@ -30,6 +31,7 @@ public class UI {
         mainMenu.setHandler(3, this::loginAdmin);
 
         mainMenu.run();
+        shutdown();
     }
 
     public String obterUsername() {
@@ -54,7 +56,10 @@ public class UI {
     public void loginUtilizador() {
         String nome = obterUsername();
 
-        if(!facade.autenticar(nome, obterPassword())) System.out.println("Nome e/ou password inválidos.");
+        if(!facade.autenticar(nome, obterPassword())) {
+            System.out.println("Nome e/ou password inválidos.");
+            return;
+        }
 
         NewMenu menu = getUserMenu("Utilizador", nome);
         menu.run();
@@ -63,7 +68,10 @@ public class UI {
     public void loginAdmin() {
         String nome = obterUsername();
 
-        if(!facade.autenticar(nome, obterPassword())) System.out.println("Nome e/ou password inválidos.");
+        if(!facade.autenticar(nome, obterPassword())) {
+            System.out.println("Nome e/ou password inválidos.");
+            return;
+        }
 
         NewMenu menu = getUserMenu("Administrador", nome);
         menu.run();
@@ -106,7 +114,7 @@ public class UI {
     private String obterNomeProduto() {
         return input.lerString("Produto: ",
                 "Produto inválido!",
-                i -> i != null && i.matches("^\\p{L}+$") //permite qualquer letra Unicode, incluindo diacríticos
+                i -> i != null && i.matches("^[\\p{L}\\d]+$") //permite qualquer letra Unicode, incluindo diacríticos
         );
     }
 
@@ -301,9 +309,14 @@ public class UI {
                 while (true) {
                     String msg = bqueue.get();
 
+                    if (msg.equals("encerrar")) {
+                        System.out.println("Programa a encerrar.");
+                        break;
+                    }
+
                     aEscrever.lock();
                     try {
-                        System.out.println(msg);
+                        System.out.println("\n" +msg);
                     } finally {
                         aEscrever.unlock();
                     }
@@ -312,5 +325,22 @@ public class UI {
                 Thread.currentThread().interrupt();
             }
         }).start();
+    }
+
+    private void shutdown() {
+        executor.shutdown();
+
+        try {
+            bqueue.put("O programa irá encerrar assim que possível.");
+
+            if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+                executor.shutdownNow(); // força o shutdown caso ainda haja threads ativas passados 30 segundos
+            }
+
+            bqueue.put("encerrar");
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
