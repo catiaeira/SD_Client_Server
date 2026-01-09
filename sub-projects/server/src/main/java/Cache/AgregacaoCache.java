@@ -15,7 +15,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 public class AgregacaoCache {
     Map<Integer, AgregacaoCacheDia> agregacoesPorDia = new HashMap<>();
     ReadWriteLock lock = new ReentrantReadWriteLock();
-    SerieCache serieCache;
+    public SerieCache serieCache;
 
     public AgregacaoCache(SerieCache serieCache) {
         this.serieCache = serieCache;

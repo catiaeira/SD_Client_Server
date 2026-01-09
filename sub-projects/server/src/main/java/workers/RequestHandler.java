@@ -53,11 +53,13 @@ public class RequestHandler implements Runnable {
 
         switch (req.tipo) {
             case 3:
+                this.agregacaoCache.serieCache.addEvento(new Evento(req.s1, req.i, req.d));
                 // return void
                 ans = new Resposta(req.tipo, req.id, true, false, 0, 0, null, null);
                 break;
 
             case 4:
+                this.agregacaoCache.serieCache.incrementDay();
                 // return void
                 ans = new Resposta(req.tipo, req.id, true, false, 0, 0, null, null);
                 break;
@@ -93,7 +95,7 @@ public class RequestHandler implements Runnable {
                 break;
 
             case 11:
-                String s = "whey";
+                String s = "nada";
                 ans = new Resposta(req.tipo, req.id, true, false, 0, 0, null, s);
                 break;
         

@@ -91,9 +91,41 @@ public class ClienteFacade implements FacadeInterface {
         return ans != null && ans.valid && ans.b;
     }
 
-    public void adicionarEvento(String nomeProduto, int quantidade, double preco){}
+    public void adicionarEvento(String nomeProduto, int quantidade, double preco){
+        int id = this.ids.nextId();
 
-    public void comecarNovoDia(){}
+        Request r = new Request(3, id, nomeProduto, null, quantidade, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) System.out.println("Evento adicionado com sucesso");
+        else System.out.println("Não foi possível adicionar um evento");
+    }
+
+    public void comecarNovoDia(){
+        int id = this.ids.nextId();
+
+        Request r = new Request(4, id, null, null, 0, 0, null);
+        
+        try {
+            this.sendQueue.put(r);
+        }
+        catch (InterruptedException ie) {
+            System.out.println("Failed to insert in the send queue");
+        }
+        
+        Resposta ans = this.demultiplexer.get(id);
+
+        if(ans != null && ans.valid) System.out.println("Dia avançado com sucesso");
+        else System.out.println("Não foi possível avançar o dia");
+    }
 
     public int agregacaoQuantidade(String nomeProduto, int dias) {
         int id = this.ids.nextId();
@@ -171,6 +203,6 @@ public class ClienteFacade implements FacadeInterface {
 
     public boolean venderDoisProdutos(String p1, String p2){return true;}
 
-    public String nVendasSeguidas(int n){return "yippee";}
+    public String nVendasSeguidas(int n){return "nada";}
 
 }

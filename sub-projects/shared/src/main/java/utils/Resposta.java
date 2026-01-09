@@ -72,7 +72,7 @@ public class Resposta implements Mensagem{
                 break;
             
             case 9:
-                // TODO: falta a serialização de Evento que vem da branch da cache e fazer a serialização em condições da lista
+                // TODO: falta fazer a serialização em condições da lista
                 break;
 
             case 10:
