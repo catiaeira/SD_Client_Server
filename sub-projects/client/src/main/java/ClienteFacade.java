@@ -94,7 +94,7 @@ public class ClienteFacade implements FacadeInterface {
     public void adicionarEvento(String nomeProduto, int quantidade, double preco){
         int id = this.ids.nextId();
 
-        Request r = new Request(3, id, nomeProduto, null, quantidade, 0, null);
+        Request r = new Request(3, id, nomeProduto, null, quantidade, preco, null);
         
         try {
             this.sendQueue.put(r);
