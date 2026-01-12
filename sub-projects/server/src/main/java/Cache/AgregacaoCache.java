@@ -66,13 +66,15 @@ public class AgregacaoCache {
 
     /**
      * Chama getOuCalculaAgregacao para obter a agregação dos dias individuais, e depois junta.
-     * @param dias Os dias para qual queremos a agregação
+     * @param numDias O número de dias para qual queremos a agregação
      * @param produto Nome do produto
      * @return A agregação de vários dias de um determinado produto
      */
-    public Agregacao calculaAgregacao(Set<Integer> dias, String produto) {
+    public Agregacao calculaAgregacao(int numDias, String produto) {
+        int dia = this.serieCache.currDia() -1;
+
         Set <Agregacao> agregacoes = new HashSet<>();
-        for (Integer dia : dias) {
+        for (int i = 0; dia > 0 && i < numDias; i++, dia--) {
             Agregacao ag = getOuCalculaAgregacao(dia, produto);
             agregacoes.add(ag);
         }

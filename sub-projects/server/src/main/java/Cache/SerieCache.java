@@ -12,7 +12,7 @@ import java.util.concurrent.locks.*;
  */
 public class SerieCache {
     private HashMap<Integer, SerieEntry> map = new HashMap<>();
-    private int currDia;
+    private int currDia = 1;
     private Deque<Integer> LRUList = new LinkedList<>();
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
@@ -28,6 +28,9 @@ public class SerieCache {
     }
     public void incrementDay() {
         this.currDia++;
+    }
+    public int currDia() {
+        return this.currDia;
     }
 
     /**

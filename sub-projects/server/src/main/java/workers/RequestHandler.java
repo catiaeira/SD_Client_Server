@@ -64,22 +64,22 @@ public class RequestHandler implements Runnable {
                 break;
 
             case 5:
-                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                a = this.agregacaoCache.calculaAgregacao(req.i, req.s1);
                 ans = new Resposta(req.tipo, req.id, true, false, a.quantidade, 0, null, null);
                 break;
                 
             case 6:
-                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                a = this.agregacaoCache.calculaAgregacao(req.i, req.s1);
                 ans = new Resposta(req.tipo, req.id, true, false, a.numVendas, 0, null, null);
                 break;
 
             case 7:
-                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                a = this.agregacaoCache.calculaAgregacao(req.i, req.s1);
                 ans = new Resposta(req.tipo, req.id, true, false, 0, a.precoMedio, null, null);
                 break;
 
             case 8:
-                a = this.agregacaoCache.getOuCalculaAgregacao(req.i, req.s1);
+                a = this.agregacaoCache.calculaAgregacao(req.i, req.s1);
                 ans = new Resposta(req.tipo, req.id, true, false, 0, a.precoMax, null, null);
                 break;
 
