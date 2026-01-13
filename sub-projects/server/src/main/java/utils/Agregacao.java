@@ -36,7 +36,8 @@ public class Agregacao {
                 for (Evento evento : serieEntry.getSerie().eventos) {
                     if (evento.nomeProduto.equals(nomeProduto)) {
                         quantidadeCount += evento.quantidade;
-                        precoMax += evento.preco;
+                        precoSum += evento.preco;
+                        if (evento.preco > precoMax) precoMax = evento.preco;
                         numVendas++;
                     }
                 }
@@ -46,16 +47,19 @@ public class Agregacao {
             }
         }
         this.quantidade = quantidadeCount;
-        this.precoMax = numVendas > 0 ? precoMax/numVendas : precoMax;
-        this.precoMedio = precoMax;                             // como é só de um,
         this.numVendas = numVendas;
+        this.precoMedio = numVendas > 0 ? precoSum / numVendas : 0;
+        this.precoMax = numVendas > 0 ? precoMax : 0;
     }
-    public Agregacao(Set<Agregacao> agregacoes) { // agregação a partir de outras (junta os dados)
+
+    public Agregacao(Set<Agregacao> agregacoes) {
+        if (agregacoes == null || agregacoes.isEmpty())
+            throw new IllegalArgumentException("Conjunto de agregações vazio");
+
         String nomeProduto = null;
         int quantidade = 0;
         double precoMax = 0.0;
         double precoSum = 0.0;
-        int count = 0;
         int numVendas = 0;
 
         for (Agregacao agr : agregacoes) {
@@ -63,16 +67,15 @@ public class Agregacao {
             else if (!nomeProduto.equals(agr.nomeProduto)) throw new IllegalArgumentException(); // garante que são do mesmo produto
 
             quantidade += agr.quantidade;
-            if (precoMax < agr.precoMax) precoMax = agr.precoMax;
-            precoSum += agr.precoMedio;
+            if (agr.precoMax > precoMax) precoMax = agr.precoMax;
+            precoSum += agr.precoMedio * agr.numVendas;
             numVendas += agr.numVendas;
-            count ++;
         }
         this.dia = -1;
         this.nomeProduto = nomeProduto;
         this.quantidade = quantidade;
-        this.precoMax = precoMax;
         this.numVendas = numVendas;
-        this.precoMedio = count > 0 ? precoSum / count : precoSum;
+        this.precoMedio = numVendas > 0 ? precoSum / numVendas : 0;
+        this.precoMax = numVendas > 0 ? precoMax : 0;
     }
 }
